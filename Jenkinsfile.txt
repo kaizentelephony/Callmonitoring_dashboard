@@ -1,18 +1,46 @@
-    // Example Jenkinsfile content
-    pipeline {
-        agent any
-        stages {
-            stage('Build') {
-                steps {
-                    echo 'Building Java project...'
-                    sh 'mvn clean install' // Example for a Java project
-                }
+pipeline {
+    agent any
+
+    tools {
+        maven 'Maven3'   // Jenkins Global Tool config -> name it Maven3
+        jdk 'JDK17'      // Jenkins Global Tool config -> name it JDK17
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
             }
-            stage('Test') {
-                steps {
-                    echo 'Running tests...'
-                    sh 'mvn test'
-                }
+        }
+
+        stage('Build') {
+            steps {
+                sh "mvn clean compile"
+            }
+        }
+
+        stage('Test') {
+            steps {
+                sh "mvn test"
+            }
+        }
+
+        stage('Package') {
+            steps {
+                sh "mvn package -DskipTests"
+            }
+        }
+
+        stage('Archive') {
+            steps {
+                archiveArtifacts artifacts: 'target/*.jar', fingerprint: true
             }
         }
     }
+
+    post {
+        success {
+            echo 'Java build, test, and package successful!'
+        }
+    }
+}
